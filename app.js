@@ -1,14 +1,5 @@
 import { art } from "./art.js";
-import {
-  deliver,
-  shareLink,
-  post,
-  splitThread,
-  metrics,
-  splitBudget,
-  simulate,
-  destinations,
-} from "./core.js";
+import { splitThread, metrics, splitBudget, simulate } from "./core.js";
 import { cut, mix } from "./media.js";
 import { clipRange, subtitleFile } from "./lib/clips.js";
 import { PRESETS, createSong, addSource, id } from "./lib/jellySongContract.js";
@@ -55,7 +46,7 @@ const tools = [
     "crosspost",
     "Crossposting",
     "Publishing",
-    "Write once and choose where to share.",
+    "Connect JellyJelly and manage automatic posting.",
   ],
   [
     "engage",
@@ -73,7 +64,7 @@ const tools = [
     "tips",
     "Creator tips",
     "Community",
-    "Split a budget across creators by weight and preview the amounts.",
+    "Manage authorized campaigns or preview a split locally.",
   ],
   [
     "trader",
@@ -156,7 +147,7 @@ function panel(body) {
 function library() {
   const extras = tools.filter((t) => t[0] !== "crosspost");
   const cats = ["All tools", ...new Set(extras.map((t) => t[2]))];
-  app.innerHTML = `<section class="banner extras"><h1>Extras</h1><p>Make something to share.</p></section><div class="filters"><div class="pills">${cats
+  app.innerHTML = `<section class="banner extras"><h1>Extras</h1><p>Make something to share.</p></section><div class="next"><a href="#projects">Local projects</a><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#x">X suggestions ↗</a><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#tips">Creator Tips ↗</a></div><div class="filters"><div class="pills">${cats
     .map((c) => `<button>${c}</button>`)
     .join(
       "",
@@ -226,10 +217,8 @@ function save() {
 }
 function list() {
   app.innerHTML =
-    '<div class="pane"><section class="banner"><h1>Drafts</h1></section><p>Your last 100 saves in this browser. Text and settings stay on this device. Select media again when reopening a project.</p><div id="list" class="panel"></div></div>';
-  if (!projects().length)
-    $("#list").innerHTML =
-      'No drafts yet. <a href="#crosspost">Write your first post</a>.';
+    '<div class="pane"><section class="banner"><h1>Local projects</h1></section><p>Your last 100 saves in this browser. Text and settings stay on this device. Select media again when reopening a project.</p><div id="list" class="panel"></div></div>';
+  if (!projects().length) $("#list").innerHTML = "No local projects yet.";
   projects().forEach((p, i) => {
     const row = make("div", "", "entry"),
       r = make("div", "", "row"),
@@ -252,8 +241,8 @@ function list() {
     );
     $("#list").append(row);
     open.onclick = () => {
-      if (p.key === "calendar")
-        return file(JSON.stringify(p), "calendar-draft.json");
+      if (["calendar", "crosspost"].includes(p.key))
+        return file(JSON.stringify(p), "saved-draft.json");
       pending = p;
       location.hash = p.key;
     };
@@ -269,10 +258,7 @@ function list() {
   });
 }
 function guide() {
-  app.innerHTML = `<div class="pane"><section class="banner"><h1>Help</h1></section><p>Independent, open-source tools for JellyJelly creators.</p><section class="panel"><h2>Start with your own media</h2><p>Choose a video or recording you have permission to use. Editing happens here in your browser. Keep this tab visible during export. A recent desktop Chromium browser works best for recording.</p><h2>Save your work</h2><p>Save project keeps text and settings in this browser, including any links you enter. Saved text is visible to anyone using this browser profile. Delete projects on shared computers. Media files stay outside project storage.</p><h2>Publish on your own terms</h2><p>Review your post, then open each destination and confirm there. For automated delivery, use your own authorized publisher. Drafts do not send automatically. It has no posting credentials or access to Racct accounts. To automate publishing, download a job in Crossposting and follow the ${external(
-    "#publishing",
-    "publisher instructions",
-  )} to run your own delivery service. Each provider needs your own authorization. Tips and trading are simulations.</p><h2>Make it yours</h2><p>${external(
+  app.innerHTML = `<div class="pane"><section class="banner"><h1>Help</h1></section><p>Independent, open-source tools for JellyJelly creators.</p><section class="panel"><h2>Start with your own media</h2><p>Choose a video or recording you have permission to use. Editing happens here in your browser. Keep this tab visible during export. A recent desktop Chromium browser works best for recording.</p><h2>Save your work</h2><p>Save project keeps text and settings in this browser, including any links you enter. Saved text is visible to anyone using this browser profile. Delete projects on shared computers. Media files stay outside project storage.</p><h2>Automatic posting</h2><p>Sign in to Postr by phone, verify your JellyJelly account and connect each destination. Review and enable supported accounts. Check History for confirmed results. X suggestions open in X for your approval.</p><h2>Make it yours</h2><p>${external(
     "",
     "Fork the repository",
   )} and run these commands with Node 20 or newer.</p><pre>git clone https://github.com/Racct/postr.git
@@ -578,238 +564,11 @@ function writing() {
     file(a.join("\n\n"), "thread.txt");
   });
 }
-let draft;
 function crosspost() {
-  const marks = ["◎", "♪", "▶", "f", "@", "in", "𝕏"];
-  panel(`<div id="editor"><div class="row spread"><strong>Post to</strong><button class="link" id="all">Select all</button></div>
- <div class="networks">${destinations
-   .map(
-     (p, i) =>
-       `<label><input type="checkbox" id="to${p}"><i aria-hidden="true" class="net n${i}">${marks[i]}</i>${p}</label>`,
-   )
-   .join("")}</div>
- <div class="paper"><textarea id="caption" aria-label="Post text" maxlength="20000" placeholder="What do you want to share?"></textarea>
- <div class="row spread"><div class="row"><button id="link" class="link">＋ Add link</button><button id="later" class="link">◷ Schedule</button></div><small id="count">0</small></div>
- <div id="linkbox" hidden>${field(
-   "media",
-   "Public media or post link",
-   "url",
-   "",
-   "placeholder='https://…'",
- )}</div>
- <div id="timebox" hidden>${field(
-   "when",
-   "Publish at · local time",
-   "datetime-local",
- )}<small>Requires a connected publisher. Saving a draft alone won’t send it.</small></div></div>
- <div class="row spread bottom">${button("save", "Save draft", false)}${button(
-   "go",
-   "Review post  →",
- )}</div></div><div id="review" hidden></div>`);
-  const selected = () => destinations.filter((p) => $("#to" + p).checked);
-  const read = () => ({
-    caption: val("caption"),
-    platforms: selected(),
-    when: val("when"),
-    media: val("media").trim(),
-  });
-  function sync() {
-    draft = read();
-    $("#count").textContent = Array.from(draft.caption).length + " characters";
-    $("#all").textContent =
-      draft.platforms.length === destinations.length
-        ? "Clear all"
-        : "Select all";
-    if (draft.media) $("#linkbox").hidden = false;
-    if (draft.when) $("#timebox").hidden = false;
-  }
-  if (draft && !pending) {
-    for (const id of ["caption", "when", "media"])
-      $("#" + id).value = draft[id];
-    for (const p of draft.platforms) $("#to" + p).checked = true;
-  }
-  $("#content").oninput = sync;
-  sync();
-  $("#all").onclick = () => {
-    const check = selected().length !== destinations.length;
-    for (const p of destinations) $("#to" + p).checked = check;
-    sync();
-  };
-  for (const [btn, box, id] of [
-    ["link", "linkbox", "media"],
-    ["later", "timebox", "when"],
-  ]) {
-    $("#" + btn).onclick = () => {
-      const area = $("#" + box);
-      area.hidden = !area.hidden;
-      if (area.hidden) $("#" + id).value = "";
-      else $("#" + id).focus();
-      sync();
-    };
-  }
-  on("save", () => {
-    const d = read();
-    if (!d.caption.trim()) throw Error("Write a caption first.");
-    const fields = [
-      ["caption", d.caption],
-      ["media", d.media],
-      ["when", d.when],
-      ...destinations.map((p) => ["to" + p, d.platforms.includes(p)]),
-    ];
-    const data = {
-      key: "crosspost",
-      title: d.caption.trim().slice(0, 58),
-      fields,
-      created: Date.now(),
-    };
-    localStorage.setItem(
-      storage,
-      JSON.stringify([data, ...projects()].slice(0, 100)),
-    );
-    toast("Saved in Drafts on this device.");
-  });
-  on("go", () => {
-    const d = read(),
-      job = post(d.caption, d.platforms, d.when, d.media);
-    if (job.scheduledAt && Date.parse(job.scheduledAt) <= Date.now())
-      throw Error("Choose a future time or turn off scheduling.");
-    const view = $("#review");
-    $("#editor").hidden = true;
-    view.hidden = false;
-    view.innerHTML = `<div class="row spread"><strong>Review post</strong><button id="edit">Edit</button></div><div class="result" id="preview"></div><div id="manual"></div>
- <details id="automatic"><summary>Send through my publisher</summary><p>Only use your own trusted connector. It receives the post and must handle scheduling. ${external(
-   "#publishing",
-   "Setup guide",
- )}</p>
- ${field(
-   "endpoint",
-   "Publisher URL",
-   "url",
-   "",
-   "placeholder='https://…' autocomplete='off'",
- )}${field(
-   "token",
-   "Short-lived publisher token",
-   "password",
-   "",
-   "autocomplete='off'",
- )}<small>Never enter a social account password or a platform API key. This token stays out of drafts.</small><div class="actions">${button(
-   "send",
-   "Send to publisher",
- )}</div><div id="receipts" role="status"></div></details>
- <div class="row spread bottom"><button id="export">Download job</button><button id="reset">New post</button></div>`;
-    $("#preview").textContent = [
-      job.caption,
-      job.media,
-      job.platforms.join(" · "),
-      job.scheduledAt &&
-        "Planned for " + new Date(job.scheduledAt).toLocaleString(),
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-    $("#edit").onclick = () => {
-      view.replaceChildren();
-      view.hidden = true;
-      $("#editor").hidden = false;
-    };
-    $("#reset").onclick = () => {
-      if (confirm("Clear this composer and start another post?")) {
-        draft = null;
-        render();
-      }
-    };
-    $("#export").onclick = () =>
-      file(JSON.stringify(job, null, 2), "postr-job.json", "application/json");
-    if (job.scheduledAt) $("#automatic").open = true;
-    else {
-      const manual = $("#manual");
-      manual.innerHTML = `<strong>Finish on each platform</strong><p>Open each app and confirm the post there. Paste the caption and attach your media if needed.</p><div class="actions"><button id="copy">Copy caption</button></div>`;
-      on("copy", async () => {
-        await navigator.clipboard.writeText(job.caption);
-        toast("Caption copied");
-      });
-      if (navigator.share) {
-        const local = make("input", "");
-        local.type = "file";
-        local.accept = "image/*,video/*";
-        const mediaLabel = make(
-          "label",
-          "Optional photo or video for device sharing",
-        );
-        mediaLabel.append(local);
-        if (navigator.canShare) manual.append(mediaLabel);
-        const b = make("button", "Share via device");
-        b.onclick = async () => {
-          const files = [...local.files];
-          const data = {
-            text: job.caption,
-            ...(job.media ? { url: job.media } : {}),
-            ...(files.length ? { files } : {}),
-          };
-          if (navigator.canShare && !navigator.canShare(data))
-            return toast(
-              "Your device can’t share this combination. Attach the file in the destination app.",
-            );
-          try {
-            await navigator.share(data);
-          } catch (e) {
-            if (e.name !== "AbortError")
-              toast("Open the destination app and share there.");
-          }
-        };
-        $("#copy").after(b);
-      }
-      for (const p of job.platforms) {
-        const row = make("div", "", "row spread entry"),
-          a = make("a", "Open " + p + " ↗", "btn"),
-          label = make("label", ""),
-          check = make("input", "");
-        a.href = shareLink(p, job);
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        check.type = "checkbox";
-        label.append(check, " Posted");
-        row.append(a, label);
-        manual.append(row);
-      }
-    }
-    on("send", async (signal) => {
-      const endpoint = new URL(val("endpoint"));
-      if (job.scheduledAt && Date.parse(job.scheduledAt) <= Date.now())
-        throw Error("Update the scheduled time first.");
-      if (
-        !confirm(
-          "Send to " +
-            endpoint.origin +
-            " for " +
-            job.platforms.join(", ") +
-            "? Only continue if you trust this publisher and have not already shared this post.",
-        )
-      )
-        return;
-      const token = val("token");
-      $("#token").value = "";
-      const work = deliver(job, endpoint.href, token);
-      $("#edit").disabled = $("#reset").disabled = true;
-      try {
-        const receipts = await work;
-        if (signal.aborted) return;
-        $("#send").hidden = true;
-        for (const [p, ok] of receipts)
-          $("#receipts").append(
-            make(
-              "p",
-              p +
-                (ok
-                  ? " · Accepted by publisher. Verify publication there."
-                  : " · Unconfirmed. Check your publisher before retrying."),
-            ),
-          );
-      } finally {
-        if (!signal.aborted) $("#edit").disabled = $("#reset").disabled = false;
-      }
-    });
-  });
+  panel(`<div class="sourceCard"><div class="sourceIcon" aria-hidden="true">✦</div><div><h2>Connect JellyJelly</h2><p>Post on JellyJelly as usual. See your public videos, review X suggestions and manage approved destinations.</p></div><a class="btn start" href="https://jellyjelly-postr.racctteam.chatgpt.site/#accounts">Connect JellyJelly →</a></div>
+<div class="flow"><span>1 &nbsp; Verify your account</span><span>2 &nbsp; Link destinations</span><span>3 &nbsp; Turn on posting</span></div>
+<div class="next"><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#history">View posting history ↗</a><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#x">Review X suggestions ↗</a></div>
+<small>Sign up or sign in by phone. Automatic posting is currently limited to approved accounts. X posts always need your confirmation.</small>`);
 }
 function engage() {
   panel(
@@ -888,7 +647,8 @@ function analytics() {
 }
 function tips() {
   panel(
-    field("amount", "Budget in dollars", "number", "100", 'step=".01"') +
+    '<p><a class="btn primary" href="https://jellyjelly-postr.racctteam.chatgpt.site/#tips">Open Creator Tips →</a></p><p>Campaign settings, spending and receipts are available to authorized operators. The calculator below only previews a split.</p>' +
+      field("amount", "Budget in dollars", "number", "100", 'step=".01"') +
       area("weights", "Creator | weight", "Creator A | 2\nCreator B | 1") +
       button("go", "Calculate split") +
       '<p class="note">Preview only. No money moves.</p>',
@@ -966,7 +726,7 @@ function render() {
   else {
     if (key === "crosspost")
       app.innerHTML =
-        '<div class="compose"><section class="banner"><h1>One post.<br>Everywhere.</h1></section><section class="panel" id="content"></section></div>';
+        '<div class="compose"><section class="banner"><h1>From<br>JellyJelly.</h1></section><section class="panel" id="content"></section></div>';
     else
       app.innerHTML = `<div class="pane"><div class="row topline"><a href="#tools">‹ All tools</a>${button(
         "save",
@@ -1009,7 +769,6 @@ function render() {
       }
       if (key === "compile") $("#template").onchange();
       pending = null;
-      if (key === "crosspost") $("#content").dispatchEvent(new Event("input"));
     }
   }
   window.scrollTo(0, 0);
