@@ -482,3 +482,282 @@ summary {
     font-size: 12px;
   }
 }
+body {
+  background: #faf9f6;
+  color: #1b1916;
+  --muted: #68645e;
+  --v: #bc360f;
+  --line: #e3e0da;
+}
+.wrap {
+  width: min(1030px, 92%);
+}
+header .row {
+  height: 70px;
+}
+main {
+  padding: 32px 0 52px;
+}
+.compose {
+  max-width: 880px;
+  margin: auto;
+}
+.banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #ffeac1 url(flight.png) center/100% 100% no-repeat;
+  aspect-ratio: 3.5;
+  border-radius: 20px;
+  padding: 0 5%;
+  margin-bottom: 22px;
+}
+.banner h1 {
+  font:
+    800 clamp(38px, 6vw, 72px) / 0.96 Arial,
+    sans-serif;
+  letter-spacing: -0.075em;
+  margin: 0;
+}
+.extras {
+  background-image: url(box.png);
+}
+.extras p {
+  color: inherit;
+  font-weight: 500;
+}
+.git,
+.btn.primary,
+button.primary,
+.pills .on {
+  background: #1c1b19;
+  color: white;
+}
+.primary:hover,
+.git:hover,
+.pills .on:hover {
+  background: #b7340b;
+  color: white;
+}
+nav a.active {
+  color: var(--v);
+  font-weight: 700;
+}
+.compose .panel {
+  margin: 0;
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: 0 4px 18px #3a281007;
+}
+.spread {
+  justify-content: space-between;
+}
+.link {
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: #504e49;
+}
+#all {
+  color: var(--v);
+}
+.networks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 14px 0 21px;
+}
+.networks label {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 9px 11px;
+  margin: 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+.networks label:has(:checked) {
+  border-color: #d34813;
+  background: #fff0e7;
+  box-shadow: inset 0 0 0 0.5px #d34813;
+}
+.networks label:has(:focus-visible) {
+  outline: 2px solid #1462bb;
+}
+.networks input {
+  position: absolute;
+  opacity: 0;
+}
+.net {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: white;
+  background: #111;
+  width: 21px;
+  height: 21px;
+  font: bold 16px/1 Arial;
+}
+.n0 {
+  background: radial-gradient(circle at 15% 100%, orange, #e42668 53%, #6520ec);
+  font-size: 21px;
+}
+.n1 {
+  text-shadow:
+    1px 1px #e50052,
+    -1px -1px cyan;
+}
+.n2 {
+  font-size: 11px;
+  background: red;
+  height: 16px;
+}
+.n3 {
+  background: #126bed;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.n5 {
+  background: #0968ad;
+  font-size: 14px;
+}
+.paper {
+  border: 1px solid #d8d5cf;
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+.paper:focus-within {
+  border-color: #968e84;
+}
+.paper textarea {
+  padding: 0;
+  border: 0;
+  outline: none;
+  margin: 0 0 12px;
+  font-size: 19px;
+  min-height: 116px;
+}
+.paper label {
+  margin: 15px 0 0;
+}
+.bottom {
+  margin-top: 21px;
+}
+.bottom button {
+  padding: 12px 20px;
+}
+#go {
+  background: #ea4313;
+  font-size: 16px;
+  color: white;
+  white-space: pre;
+}
+#go:hover {
+  background: #c0300b;
+}
+.result,
+pre {
+  background: #f7f5ef;
+}
+details {
+  margin: 22px 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+#manual label {
+  margin: 0;
+}
+#review a:not(.btn),
+#list a {
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  header .row {
+    height: auto;
+  }
+  main {
+    padding: 18px 0 34px;
+  }
+  .banner {
+    aspect-ratio: 2.65;
+    margin-bottom: 14px;
+    border-radius: 14px;
+  }
+  .banner h1,
+  .pane .banner h1 {
+    font-size: 8vw;
+  }
+  .extras p {
+    display: none;
+  }
+  .networks label {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .networks {
+    gap: 6px;
+  }
+  .paper {
+    padding: 12px;
+  }
+  .paper small {
+    font-size: 12px;
+  }
+  .paper .row {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .bottom button {
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+  #go {
+    font-size: 14px;
+  }
+}
+@media (min-width: 760px) and (max-height: 830px) {
+  main {
+    padding-top: 18px;
+  }
+  .compose .banner {
+    aspect-ratio: 4.25;
+    margin-bottom: 16px;
+  }
+  .compose .banner h1 {
+    font-size: clamp(48px, 5vw, 60px);
+  }
+  .compose .panel {
+    padding: 20px 26px;
+  }
+  .paper textarea {
+    min-height: 88px;
+  }
+  .networks {
+    margin: 10px 0 16px;
+  }
+  .bottom {
+    margin-top: 14px;
+  }
+}
+.networks label:has(:checked)::after {
+  content: "✓";
+  font-size: 11px;
+  color: #993204;
+  position: absolute;
+  right: -3px;
+  top: -7px;
+  border: 1px solid #d34813;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+  background: #ffefe4;
+  text-align: center;
+}
