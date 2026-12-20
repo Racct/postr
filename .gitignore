@@ -1,0 +1,12 @@
+.*
+!.gitignore
+node_modules/
+queue/
+*.wav
+*.mp4
+*.webm
+*.mov
+__pycache__/
+*.json
+!package.json
+*.log
