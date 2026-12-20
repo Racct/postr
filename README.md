@@ -1,6 +1,6 @@
 # Postr Open Studio
 
-[Open the studio](https://postr-open-studio.racctteam.chatgpt.site) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Open the studio](https://racct.github.io/postr/) · [ChatGPT Site](https://postr-open-studio.racctteam.chatgpt.site) (may require sign-in) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Create a clip, build a soundtrack and prepare a crosspost in your browser. No studio account or API keys required. Bring your own media or use clips you have permission to reuse from JellyJelly. This independent toolkit does not log into JellyJelly or retrieve private content.
 
