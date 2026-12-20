@@ -49,3 +49,35 @@ test("concurrent workers skip future jobs and never retry uncertain deliveries",
   assert.equal(await worker(), 1);
   assert.deepEqual(calls.sort(), ["Threads", "X"]);
 });
+import { deliver, shareLink, destinations } from "../web/core.js";
+test("review links encode text and cover each network", () => {
+  const job = post("a & b #c", destinations, null);
+  for (const p of destinations)
+    assert.equal(new URL(shareLink(p, job)).protocol, "https:");
+  assert.equal(
+    new URL(shareLink("X", job)).searchParams.get("text"),
+    job.caption,
+  );
+});
+test("scheduled browser delivery preserves timing, omits cookies and isolates failures", async () => {
+  const job = post("hi", ["Instagram", "X"], "2099-06-01T15:00:00Z");
+  const calls = [];
+  const send = async (target, o) => {
+    calls.push(o);
+    if (JSON.parse(o.body).platforms[0] === "X") throw Error();
+    return { ok: true };
+  };
+  await assert.rejects(deliver(job, "http://example.org", "mock", send));
+  await assert.rejects(deliver(job, url, "", send));
+  assert.deepEqual(await deliver(job, url, "mock", send), [
+    ["Instagram", true],
+    ["X", false],
+  ]);
+  assert.equal(calls.length, 2);
+  assert.equal(new Set(calls.map((x) => x.headers["Idempotency-Key"])).size, 2);
+  for (const o of calls) {
+    assert.equal(JSON.parse(o.body).scheduledAt, job.scheduledAt);
+    assert.equal(o.redirect, "error");
+    assert.equal(o.credentials, "omit");
+  }
+});

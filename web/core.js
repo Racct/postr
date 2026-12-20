@@ -1,14 +1,26 @@
-export const destinations = ["Instagram", "TikTok", "YouTube", "Facebook", "Threads", "LinkedIn", "X"];
+export const destinations = [
+  "Instagram",
+  "TikTok",
+  "YouTube",
+  "Facebook",
+  "Threads",
+  "LinkedIn",
+  "X",
+];
 export function post(text, platforms, when, media = "") {
   text = text.trim();
-  if (!text || text.length > 20000) throw Error("Enter a caption up to 20,000 characters.");
+  if (!text || text.length > 20000)
+    throw Error("Enter a caption up to 20,000 characters.");
   if (!platforms.length || platforms.some((p) => !destinations.includes(p)))
     throw Error("Choose a destination.");
-  if (media && !/^https:\/\/[^\s]+$/i.test(media)) throw Error("Use a public HTTPS media link.");
+  if (media && !/^https:\/\/[^\s]+$/i.test(media))
+    throw Error("Use a public HTTPS media link.");
   if (media) {
     const url = new URL(media);
     if (url.username || url.password || url.hash || url.search)
-      throw Error("Remove credentials, query parameters and fragments from the media link.");
+      throw Error(
+        "Remove credentials, query parameters and fragments from the media link.",
+      );
   }
   return {
     version: 1,
@@ -19,7 +31,8 @@ export function post(text, platforms, when, media = "") {
   };
 }
 export function splitThread(text, n) {
-  if (!Number.isInteger(n) || n < 20 || n > 3000) throw Error("Choose 20–3000 characters.");
+  if (!Number.isInteger(n) || n < 20 || n > 3000)
+    throw Error("Choose 20–3000 characters.");
   const letters = Array.from(text.trim()),
     parts = [];
   while (letters.length > n) {
@@ -39,7 +52,9 @@ export function metrics(rows) {
       const fields = line.split(",").map((s) => s.trim()),
         [name, ...rest] = fields;
       if (!name || rest.length !== 4 || rest.some((x) => !/^\d{1,12}$/.test(x)))
-        throw Error("Use one name and four nonnegative whole numbers per line.");
+        throw Error(
+          "Use one name and four nonnegative whole numbers per line.",
+        );
       const [views, likes, comments, shares] = rest.map(Number);
       return {
         name,
@@ -59,9 +74,13 @@ export function splitBudget(cents, weights) {
     cents > 1e8 ||
     weights.some((x) => !Number.isInteger(x) || x < 1 || x > 1e6)
   )
-    throw Error("Use positive whole weights up to one million and a budget up to one million.");
+    throw Error(
+      "Use positive whole weights up to one million and a budget up to one million.",
+    );
   const values = weights.map((w) => Math.floor((cents * w) / sum)),
-    order = weights.map((w, i) => [(cents * w) % sum, i]).sort((a, b) => b[0] - a[0]);
+    order = weights
+      .map((w, i) => [(cents * w) % sum, i])
+      .sort((a, b) => b[0] - a[0]);
   const left = cents - values.reduce((a, b) => a + b, 0);
   for (let i = 0; i < left; i++) values[order[i][1]]++;
   return values;
@@ -76,7 +95,9 @@ export function simulate(prices, cash, period) {
     period > 100 ||
     !(cash > 0 && cash <= 1e8)
   )
-    throw Error("Use positive prices, a window of 2–100 and at least one more price than the window.");
+    throw Error(
+      "Use positive prices, a window of 2–100 and at least one more price than the window.",
+    );
   let qty = 0,
     trades = [];
   for (let i = period; i < prices.length - 1; i++) {
@@ -93,4 +114,73 @@ export function simulate(prices, cash, period) {
     }
   }
   return { value: cash + qty * prices.at(-1), trades };
+}
+export function shareLink(platform, job) {
+  const text = encodeURIComponent(
+    [job.caption, job.media].filter(Boolean).join("\n"),
+  );
+  const media = encodeURIComponent(job.media);
+  return {
+    Instagram: "https://www.instagram.com/",
+    TikTok: "https://www.tiktok.com/upload",
+    YouTube: "https://studio.youtube.com/",
+    Facebook: media
+      ? "https://www.facebook.com/sharer/sharer.php?u=" + media
+      : "https://www.facebook.com/",
+    Threads: "https://www.threads.com/intent/post?text=" + text,
+    LinkedIn: media
+      ? "https://www.linkedin.com/sharing/share-offsite/?url=" + media
+      : "https://www.linkedin.com/feed/",
+    X: "https://twitter.com/intent/tweet?text=" + text,
+  }[platform];
+}
+export async function deliver(job, endpoint, token, send = fetch) {
+  const target = new URL(endpoint);
+  if (
+    target.protocol !== "https:" ||
+    target.username ||
+    target.password ||
+    target.search ||
+    target.hash ||
+    !token.trim()
+  )
+    throw Error(
+      "Use an HTTPS publisher URL without credentials or query strings and enter a publisher token.",
+    );
+  const messages = job.platforms.map((platform) => ({
+    ...job,
+    platforms: [platform],
+  }));
+  return Promise.all(
+    messages.map(async (message) => {
+      const body = JSON.stringify(message);
+      const key = Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(JSON.stringify([target.href, message])),
+          ),
+        ),
+        (b) => b.toString(16).padStart(2, "0"),
+      ).join("");
+      try {
+        const response = await send(target.href, {
+          method: "POST",
+          body,
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          redirect: "error",
+          signal: AbortSignal.timeout(30000),
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token.trim(),
+            "Idempotency-Key": key,
+          },
+        });
+        return [message.platforms[0], response.ok];
+      } catch {
+        return [message.platforms[0], false];
+      }
+    }),
+  );
 }
