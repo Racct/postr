@@ -2,7 +2,9 @@
 
 [Open the studio](https://racct.github.io/postr/) · [ChatGPT Site](https://postr-open-studio.racctteam.chatgpt.site) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Write once, select your platforms, and review the post. Finish in each app or send through a publisher you control. Find the JellyJelly mini-apps under Extras. No studio account or API keys required. Bring your own media or use clips you have permission to reuse from JellyJelly. This independent toolkit does not log into JellyJelly or retrieve private content.
+[Connect JellyJelly](https://jellyjelly-postr.racctteam.chatgpt.site/#accounts) to use the hosted workspace. Verify your phone, link your JellyJelly account, and choose a destination. The workspace runs separately from this open-source front end. Provider approval and posting consent are required for automatic delivery. X suggestions open a composer for manual confirmation.
+
+Use Extras without an account to edit media locally. Only use content you have permission to share.
 
 ## Try it locally
 
@@ -19,22 +21,20 @@ Open http://127.0.0.1:4781 in a recent desktop browser. The package is marked pr
 
 - Trim and crop video, assemble a compilation and write timed captions. Choose a browser that supports MediaRecorder and your input codecs. Keep the tab visible while recording in real time.
 - Make a track in Song Studio or mix audio files. Export your work locally.
-- Write posts, prepare a crosspost job, schedule through your publisher and draft replies. Saving a draft alone never publishes.
-- Compare engagement from manually entered data, divide a hypothetical tip budget and simulate trades. No money or orders move.
+- Split long posts and draft replies. Local projects never publish.
+- Compare engagement from manually entered data, divide a hypothetical tip budget and simulate trades. The local calculator never moves funds. Live campaign controls are restricted to authorized operators in the hosted workspace.
 
 Saved drafts are local to your browser profile. Reattach media in the same order after reopening a project. Keep separate backups. Avoid shared devices for sensitive work.
 
 ## Publishing
 
-For manual posting, open the selected apps from Review post. Some apps support prefilled text or links. Others require pasting the caption and attaching the original media. Checked boxes are personal progress indicators only.
+Use History in the hosted workspace to check recent delivery receipts and connected accounts. The site does not require installing the queue below.
 
-For automatic delivery, expand **Send through my publisher** and provide a trusted HTTPS endpoint and short-lived publishing token. The browser sends a separate request immediately for each destination, including the scheduled time if present. Your connector must honor that time and support CORS preflight for POST, Content-Type, Authorization and Idempotency-Key on your chosen studio origin. Verify delivery with the provider. Do not also submit the same job through the CLI.
+### Optional self-hosted queue
 
-### Self-hosted queue
+To run your own separate delivery service, provide an authenticated HTTPS connector that supports your target platforms. Keep credentials outside this repository.
 
-The public site also exports JSON. Actual delivery requires a trusted HTTPS connector that **you operate**, with your own platform permissions and account mappings. There are no bundled social accounts, OAuth service or direct platform adapters. Choose only destinations your connector supports.
-
-1. Export a job from the crosspost tool. Keep it outside the checkout.
+1. Create a JSON job using the example under Connector contract. Keep it outside the checkout.
 2. Set POSTR_WEBHOOK_URL to your connector endpoint (no embedded credentials, query or fragment). Supply POSTR_WEBHOOK_TOKEN to the worker via your secret manager. Use one private working directory per account configuration.
 3. Review the normalized caption, media, schedule, platforms and connector origin. Verify your connector's account mappings separately. Copy the digest printed by the first command into the second.
 
