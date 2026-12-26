@@ -2,7 +2,7 @@
 
 [Open the studio](https://racct.github.io/postr/) · [ChatGPT Site](https://postr-open-studio.racctteam.chatgpt.site) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-[Connect JellyJelly](https://jellyjelly-postr.racctteam.chatgpt.site/#accounts) to use the hosted workspace. Verify your phone, link your JellyJelly account, and choose a destination. The workspace runs separately from this open-source front end. Provider approval and posting consent are required for automatic delivery. X suggestions open a composer for manual confirmation.
+[Set up automatic posting](https://rtdashin.web.app/postr) in Postr. Sign in with a US phone number, verify your JellyJelly profile and check access for Instagram, YouTube, Facebook and TikTok. The workspace runs separately from this open-source front end. Provider approval and posting consent are required for automatic delivery. Use the [account overview](https://jellyjelly-postr.racctteam.chatgpt.site/#accounts) to review connections. Threads, LinkedIn and X are available for manual sharing.
 
 ## Prepare and share without an account
 
