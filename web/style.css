@@ -825,3 +825,27 @@ summary {
     display: none;
   }
 }
+.quick, #review {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.quick h2, .quick .networks input { margin: 0; }
+.quick .networks label { min-height: 44px; }
+.quick .networks label:focus-within { outline: 2px solid var(--v); }
+.quick .row { flex-wrap: wrap; gap: 4px; }
+.quick .actions { margin-bottom: 0; }
+#link-help { margin-top: -10px; font-size: .9rem; }
+#review { margin-top: 21px; scroll-margin-top: 1rem; }
+#review textarea { background: #faf9f6; }
+#review .actions, #review details button { margin: 10px 12px 16px 0; }
+#review details a { color: var(--v); font-weight: 600; }
+.handoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.handoff .btn { min-width: 154px; }
+.handoff span { color: var(--muted); font-size: .94rem; }

@@ -4,6 +4,12 @@
 
 [Connect JellyJelly](https://jellyjelly-postr.racctteam.chatgpt.site/#accounts) to use the hosted workspace. Verify your phone, link your JellyJelly account, and choose a destination. The workspace runs separately from this open-source front end. Provider approval and posting consent are required for automatic delivery. X suggestions open a composer for manual confirmation.
 
+## Prepare and share without an account
+
+Open [Postr](https://racct.github.io/postr/), choose platforms, write your caption and optionally add a public HTTPS link. **Review post** prepares per-platform links for Instagram, TikTok, YouTube, Facebook, Threads, LinkedIn and X. Check the signed-in account, upload your original file where needed and publish in each app. On supported devices you can also choose a file and open the system share sheet. Some apps ignore attached text. Opening a platform link can pass text or a URL to that platform. Postr does not count a click as delivery.
+
+**Save destinations** remembers platform names only in this browser. **Forget choices** removes them. For automatic delivery, use [Connections and schedules](https://rtdashin.web.app/postr) to check provider availability, verify the account and approve the posting terms. The hosted workspace currently uses US phone sign-in. The optional queue below uses a separate connector.
+
 Use Extras without an account to edit media locally. Only use content you have permission to share.
 
 ## Try it locally
