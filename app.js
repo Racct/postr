@@ -567,9 +567,9 @@ function writing() {
 }
 function crosspost() {
   panel(`<div class="sourceCard"><div class="sourceIcon" aria-hidden="true">✦</div>
-    <div><h2>Connect JellyJelly</h2><p>Verify your phone and link your profile. Automatic posting requires approval for each destination.</p></div>
-    <a class="btn start" href="https://jellyjelly-postr.racctteam.chatgpt.site/#accounts">Set up my account</a></div>
-    <div class="next"><a href="https://rtdashin.web.app/postr" target="_blank" rel="noopener">Connections & schedules</a>
+    <div><h2>Set up automatic posting</h2><p>Sign in with a US phone number and verify your JellyJelly profile. Check access for Instagram, YouTube, Facebook and TikTok. Each destination needs approval.</p></div>
+    <a class="btn start" href="https://rtdashin.web.app/postr" target="_blank" rel="noopener noreferrer">Connections & schedules</a></div>
+    <div class="next"><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#accounts" target="_blank" rel="noopener noreferrer">Account overview</a>
     <a href="https://jellyjelly-postr.racctteam.chatgpt.site/#history">Posting history</a>
     <a href="https://jellyjelly-postr.racctteam.chatgpt.site/#x">X suggestions</a></div>
     <section class="quick" aria-labelledby="create-title">
