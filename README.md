@@ -10,6 +10,10 @@ Use device sharing where available. An app can ignore the attached text, so chec
 
 **Save draft** stores your text, link and selected platforms in this browser. Use **My drafts** to reopen or delete a draft. Reselect the original file when you reopen it. **Save destinations** remembers only the platform names. **Forget choices** clears that preference and leaves saved drafts intact.
 
+## Install Postr and edit offline
+
+Open the editor online and choose **Install Postr** if offered. On iPhone or iPad, use **Add to Home Screen** from the browser’s Share menu. Open the installed app online at least once. The offline copy includes the editor and its local tools. Posting, sign-in and account history need a connection. Browser storage is local and can be cleared by your device. Keep a separate copy of important work.
+
 ## Connect a creator account
 
 [Connections and schedules](https://rtdashin.web.app/postr) uses phone verification. Link your JellyJelly profile and check setup for Instagram, YouTube, Facebook and TikTok. New creators can request access. Requests do not enable delivery. Each account needs provider approval, a matching worker, consent and an approved schedule. Use [Posting history](https://rtdashin.web.app/postr#postr-activity) to check receipts for your account. Threads, LinkedIn and X also have manual sharing in the public editor. The optional self-hosted queue below is separate.
@@ -66,4 +70,4 @@ The local queue contains plaintext jobs. Restrict access to the operator. Anyone
 
 ## Customize
 
-Edit web/app.js for tool interfaces, web/core.js for draft logic, web/media.js for rendering and web/style.css for styling. Serve only web/ on static hosting. The web/lib folder includes reusable JellyJelly compilation, song, audio and video modules. The optional lib directory contains standalone compilation, routing and LinkedIn helpers for Node and Python audio utilities (NumPy required). See [the tests](test/studio.test.mjs) for usage examples.
+Edit web/app.js for tool interfaces, web/core.js for draft logic, web/media.js for rendering and web/style.css for styling. Serve only web/ on static hosting. When changing the web files, update the file list and bump the cache version in web/offline.js so offline users receive a complete copy. The web/lib folder includes reusable JellyJelly compilation, song, audio and video modules. The optional lib directory contains standalone compilation, routing and LinkedIn helpers for Node and Python audio utilities (NumPy required). See [the tests](test/studio.test.mjs) for usage examples.

@@ -7,6 +7,7 @@ const types = {
   css: "text/css",
   png: "image/png",
   svg: "image/svg+xml",
+  webmanifest: "application/manifest+json",
 };
 createServer(async (req, res) => {
   const path =
@@ -14,7 +15,7 @@ createServer(async (req, res) => {
       ? "index.html"
       : req.url.split("?")[0].slice(1);
   const type = types[path.split(".").at(-1)];
-  if (!/^(lib\/)?[a-zA-Z0-9_-]+\.(html|css|js|png|svg)$/.test(path) || !type) {
+  if (!/^(lib\/)?[a-zA-Z0-9_-]+\.(html|css|js|png|svg|webmanifest)$/.test(path) || !type) {
     res.writeHead(404).end();
     return;
   }

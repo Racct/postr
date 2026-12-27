@@ -9,6 +9,9 @@
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Postr — Crosspost to your platforms</title>
+    <meta name="theme-color" content="#faf9f6" />
+    <link rel="manifest" href="postr.webmanifest" />
+    <link rel="apple-touch-icon" href="app-192.png" />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -44,10 +47,12 @@
         >
       </div>
     </header>
+    <p id="offline" class="wrap" role="status" hidden>Offline. You can edit and save drafts here. Reconnect to publish or check your accounts.</p>
     <main id="app" class="wrap"></main>
     <footer class="wrap row">
-      <span>Postr by Racct</span
-      ><a href="https://github.com/Racct/postr" target="_blank" rel="noopener"
+      <span>Postr by Racct</span>
+      <button type="button" id="install" class="link" hidden>Install Postr</button>
+      <a href="https://github.com/Racct/postr" target="_blank" rel="noopener"
         >Source code</a
       ><a href="#guide">Privacy &amp; help</a>
     </footer>
