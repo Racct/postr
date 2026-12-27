@@ -1,7 +1,7 @@
 // Keep only public Postr files. Authentication, uploads and sharing always
 // stay outside this worker. Use a separate cache for each hosting path.
 const prefix = "racct-postr:" + self.registration.scope + ":";
-const version = prefix + "2";
+const version = prefix + "3";
 const shell = [
   "./", "index.html", "app.js", "review.js", "core.js", "art.js", "media.js",
   "lib/clips.js", "lib/JellyJellyCompilationModel.js", "lib/jellySongContract.js",
