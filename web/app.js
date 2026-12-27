@@ -1,4 +1,4 @@
-import { prepareReview, readPlatforms } from "./review.js";
+import { prepareReview, readPlatforms, sharePayload } from "./review.js";
 import { art } from "./art.js";
 import { destinations, splitThread, metrics, splitBudget, simulate } from "./core.js";
 import { cut, mix } from "./media.js";
@@ -148,7 +148,7 @@ function panel(body) {
 function library() {
   const extras = tools.filter((t) => t[0] !== "crosspost");
   const cats = ["All tools", ...new Set(extras.map((t) => t[2]))];
-  app.innerHTML = `<section class="banner extras"><h1>Extras</h1><p>Make something to share.</p></section><div class="next"><a href="#projects">Local projects</a><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#x">X suggestions ↗</a><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#tips">Creator Tips ↗</a></div><div class="filters"><div class="pills">${cats
+  app.innerHTML = `<section class="banner extras"><h1>Extras</h1><p>Make something to share.</p></section><div class="next"><a href="#projects">Local projects</a><a href="https://rtdashin.web.app/postr#postr-x">X suggestions ↗</a><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#tips">Creator Tips ↗</a></div><div class="filters"><div class="pills">${cats
     .map((c) => `<button>${c}</button>`)
     .join(
       "",
@@ -202,7 +202,10 @@ function save() {
   )
     .filter((x) => x.id)
     .map((e) => [e.id, e.type === "checkbox" ? e.checked : e.value]);
-  const title = prompt("Project name", tool[1])?.trim();
+  saveFields(fields, "Project name");
+}
+function saveFields(fields, label) {
+  const title = prompt(label, tool[1])?.trim();
   if (!title) return;
   const data = {
     title: title.slice(0, 80),
@@ -242,7 +245,7 @@ function list() {
     );
     $("#list").append(row);
     open.onclick = () => {
-      if (["calendar", "crosspost"].includes(p.key))
+      if (p.key === "calendar" || (p.key === "crosspost" && !new Map(p.fields).has("destinations")))
         return file(JSON.stringify(p), "saved-draft.json");
       pending = p;
       location.hash = p.key;
@@ -566,108 +569,173 @@ function writing() {
   });
 }
 function crosspost() {
-  panel(`<div class="sourceCard"><div class="sourceIcon" aria-hidden="true">✦</div>
-    <div><h2>Set up automatic posting</h2><p>Sign in with a US phone number and verify your JellyJelly profile. Check access for Instagram, YouTube, Facebook and TikTok. Each destination needs approval.</p></div>
-    <a class="btn start" href="https://rtdashin.web.app/postr" target="_blank" rel="noopener noreferrer">Connections & schedules</a></div>
-    <div class="next"><a href="https://jellyjelly-postr.racctteam.chatgpt.site/#accounts" target="_blank" rel="noopener noreferrer">Account overview</a>
-    <a href="https://jellyjelly-postr.racctteam.chatgpt.site/#history">Posting history</a>
-    <a href="https://jellyjelly-postr.racctteam.chatgpt.site/#x">X suggestions</a></div>
-    <section class="quick" aria-labelledby="create-title">
-    <div class="row spread"><h2 id="create-title">Prepare a post</h2><button id="all" class="link">Select all</button></div>
-    <p>No sign-in needed. Choose where to share, then confirm in each app.</p>
+  panel(`<section class="quick" aria-labelledby="create-title">
+    <div class="row spread"><h2 id="create-title">Where do you want to post?</h2><button id="all" class="link">Select all</button></div>
+    <p>No sign-in needed here. Review your post, then publish in each app.</p>
     <div class="networks" role="group" aria-label="Destinations">${destinations.map((p, i) =>
       `<label><input type="checkbox" value="${p}"><span class="net n${i}" aria-hidden="true">${["◎", "♪", "▶", "f", "@", "in", "𝕏"][i]}</span>${p}</label>`
     ).join("")}</div>
-    <label>Caption<textarea id="caption" maxlength="20000" placeholder="What’s the story behind your clip?"></textarea></label>
-    <label>Public link (optional)<input type="url" id="media" placeholder="https://…" aria-describedby="link-help"></label>
-    <p id="link-help">Use a public link without tracking parameters. Keep your original video handy for uploads.</p>
-    <div id="device-media" hidden><label>Share an original file from this device (optional)<input id="original" type="file" accept="image/*,video/*"></label></div>
-    <div class="actions"><button id="go" class="primary">Review post</button><button id="remember">Save destinations</button>
-    <button id="forget" class="link">Forget choices</button></div>
-    <div id="review" hidden tabindex="-1" aria-label="Post review"></div></section>`);
+    <label>Caption<textarea id="caption" maxlength="20000" placeholder="What would you like to share?"></textarea></label>
+    <details id="custom" hidden><summary>Customize captions by platform</summary><p>Leave a field blank to use your main caption.</p>
+      ${destinations.map(p => area("caption-" + p, p + " caption")).join("")}</details>
+    <div class="split">
+      <label>Public link (optional)<input type="url" id="media" placeholder="https://…" aria-describedby="link-help"></label>
+      <label>Photo or video (optional)<input id="original" type="file" accept="image/*,video/*" aria-describedby="link-help"></label>
+    </div>
+    <p id="link-help">Use a public HTTPS link without tracking parameters. Files stay on this device until you share them.</p>
+    <div id="attachment" hidden><div id="player"></div><button id="remove" class="link">Remove file</button></div>
+    <div class="actions"><button id="go" class="primary">Review post</button><button id="draft">Save draft</button>
+      <a class="drafts" href="#projects">My drafts</a><button id="remember" class="link">Save destinations</button>
+      <button id="forget" class="link">Forget choices</button></div>
+    <div id="review" hidden tabindex="-1" aria-label="Post review"></div></section>
+    <div class="sourceCard"><div class="sourceIcon" aria-hidden="true">✦</div>
+      <div><h2>Automate JellyJelly posts</h2><p>Sign in by phone and verify your JellyJelly profile to request access. Each account needs provider approval and your posting consent.</p></div>
+      <a class="btn start" href="https://rtdashin.web.app/postr" target="_blank" rel="noopener noreferrer">Connections &amp; schedules</a></div>
+    <div class="next"><a href="https://rtdashin.web.app/postr#postr-activity" target="_blank" rel="noopener noreferrer">Posting history</a>
+      <a href="https://rtdashin.web.app/postr#postr-x" target="_blank" rel="noopener noreferrer">X suggestions</a></div>`);
   const prefs = "postr.destinations.v1", inputs = all(".networks input");
   const selected = () => inputs.filter(e => e.checked).map(e => e.value);
-  const review = $("#review");
+  const review = $("#review"), picker = $("#original");
   function invalidate() {
     review.hidden = true;
     review.replaceChildren();
-    $("#all").textContent = selected().length === inputs.length ? "Clear all" : "Select all";
+    const names = selected();
+    $("#all").textContent = names.length === inputs.length ? "Clear all" : "Select all";
+    $("#custom").hidden = !names.length;
+    for (const p of destinations) {
+      const box = $("#caption-" + p);
+      box.parentElement.hidden = !names.includes(p);
+    }
   }
   function choose(names) {
     for (const el of inputs) el.checked = names.includes(el.value);
     invalidate();
   }
-  try { choose(readPlatforms(localStorage.getItem(prefs))); } catch { choose([]); }
-  $("#device-media").hidden = !(navigator.share && navigator.canShare);
+  if (pending?.key === "crosspost") {
+    const fields = new Map(pending.fields);
+    for (const id of ["caption", "media", ...destinations.map(p => "caption-" + p)])
+      $("#" + id).value = fields.get(id) || "";
+    choose(readPlatforms(fields.get("destinations")));
+    $("#custom").open = selected().some(p => val("caption-" + p));
+    if (fields.get("hadFile")) {
+      $("#link-help").textContent = "This draft used a file. Select the original again if you want to share it.";
+    }
+    pending = null;
+  } else {
+    try { choose(readPlatforms(localStorage.getItem(prefs))); } catch { choose([]); }
+  }
   $(".quick").addEventListener("input", invalidate);
   on("all", () => choose(selected().length === inputs.length ? [] : destinations));
   on("remember", () => {
     if (!selected().length) throw Error("Choose at least one destination.");
     localStorage.setItem(prefs, JSON.stringify(selected()));
-    toast("Destinations saved in this browser. Your draft stays unsaved.");
+    toast("Destinations saved in this browser.");
   });
   on("forget", () => {
     localStorage.removeItem(prefs);
     choose([]);
     toast("Destination preferences cleared.");
   });
+  on("draft", () => {
+    const names = selected();
+    const fields = ["caption", "media", ...names.map(p => "caption-" + p)].map(id => [id, val(id)]);
+    if (val("media").trim()) prepareReview("", val("media"), names.length ? names : destinations);
+    if (!fields.some(([, v]) => v.trim())) throw Error("Add some text or a link first. Files aren’t saved.");
+    fields.push(["destinations", JSON.stringify(names)], ["hadFile", !!picker.files[0]]);
+    saveFields(fields, "Save text and links in this browser? Anyone using this profile can read them. Name your draft");
+  });
+  let objectUrl;
+  function attachment() {
+    invalidate();
+    const original = picker.files[0];
+    if (original) $("#link-help").textContent = "Files stay on this device until you share them.";
+    const player = $("#player");
+    player.replaceChildren();
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+      urls = urls.filter(u => u !== objectUrl);
+      objectUrl = null;
+    }
+    $("#attachment").hidden = !original;
+    if (!original) return;
+    if (!/^(image|video)\//.test(original.type) || !original.size) {
+      picker.value = "";
+      $("#attachment").hidden = true;
+      return toast("Choose a non-empty photo or video.");
+    }
+    const isVideo = original.type.startsWith("video/");
+    const media = make(isVideo ? "video" : "img", "");
+    if (isVideo) { media.controls = true; media.playsInline = true; media.preload = "metadata"; }
+    else media.alt = "Selected photo";
+    media.onerror = () => {
+      if (player.contains(media)) player.replaceChildren(make("p", "No preview in this browser. Check the original file before uploading."));
+    };
+    objectUrl = url(original);
+    media.src = objectUrl;
+    player.append(media);
+  }
+  picker.onchange = attachment;
+  on("remove", () => { picker.value = ""; attachment(); });
   on("go", () => {
     invalidate();
-    const {job, copy, rows} = prepareReview(val("caption"), val("media"), selected());
+    const original = picker.files[0];
+    const captions = Object.fromEntries(selected().map(p => [p, val("caption-" + p)]));
+    const {job, rows} = prepareReview(val("caption"), val("media"), selected(), {hasFile: !!original, captions});
     review.hidden = false;
-    review.append(make("h2", "Review before sharing"), make("p", "Check which account is signed in on each platform. Opening a link may send your draft to that platform. Nothing has been published."));
-    const preview = make("textarea", "");
-    preview.readOnly = true;
-    preview.value = copy;
-    preview.setAttribute("aria-label", "Text to share");
-    const buttons = make("div", "", "actions");
-    for (const [name, value] of [["Copy text", copy], ...(job.media ? [["Copy caption only", job.caption]] : [])]) {
-      const b = make("button", name);
-      b.onclick = async () => {
-        try { await navigator.clipboard.writeText(value); toast("Copied."); }
-        catch { preview.focus(); preview.select(); preview.setSelectionRange(0, value.length); toast("Text selected. Use Copy on your device."); }
-      };
-      buttons.append(b);
-    }
-    const original = $("#original").files[0];
-    if (original) {
-      const payload = {files: [original], text: copy};
-      if (navigator.canShare(payload)) {
-        const share = make("button", "Share file via device", "primary");
-        share.onclick = async () => {
-          try { await navigator.share(payload); }
-          catch (e) { if (e.name !== "AbortError") toast("Use the app to upload your original file."); }
-        };
-        buttons.append(share);
-      } else {
-        review.append(make("p", "Your device can’t share this file directly. Upload it in the destination app."));
-      }
-      review.append(make("p", "Only device sharing includes " + original.name + ". Platform links only share text or a URL. Remove the file to export a queue job."));
-    }
-    review.append(preview, buttons);
-    for (const {platform, url, instruction} of rows) {
-      const row = make("div", "", "handoff");
-      const open = make("a", "Open " + platform, "btn");
-      open.href = url;
+    review.append(make("h2", "Review before sharing"),
+      make("p", "Check the account and audience in each app. Opening a link can pass text or a URL to that platform. Only the app can confirm publication."));
+    if (original) review.append(make("p", original.name + " · Platform links can’t attach a file. Share it from your device where supported or upload the original in each app."));
+    for (const row of rows) {
+      const {platform, text, instruction, paste} = row;
+      const section = make("section", "", "handoff");
+      const heading = make("h3", platform);
+      const open = make("a", "Open " + platform, "btn primary");
+      open.href = row.url;
       open.target = "_blank";
       open.rel = "noopener noreferrer";
-      row.append(open, make("span", instruction));
-      review.append(row);
+      const actions = make("div", "", "actions");
+      const preview = make("textarea", "");
+      preview.readOnly = true;
+      preview.value = text;
+      preview.setAttribute("aria-label", platform + " text");
+      section.append(heading);
+      if (text) section.append(preview);
+      section.append(make("p", instruction));
+      if (original?.type.startsWith("image/") && platform === "YouTube")
+        section.append(make("p", "This file is a photo. Choose a video for a YouTube upload."));
+      if (text) {
+        const copy = make("button", paste && paste !== text ? "Copy caption" : "Copy text");
+        const value = paste || text;
+        copy.onclick = async () => {
+          try { await navigator.clipboard.writeText(value); toast("Copied for " + platform + "."); }
+          catch { preview.focus(); preview.select(); preview.setSelectionRange(0, value.length); toast("Text selected. Use Copy on your device."); }
+        };
+        actions.append(copy);
+      }
+      const payload = original?.type.startsWith("image/") && platform === "YouTube" ? null : sharePayload(navigator, text, original);
+      if (payload) {
+        const share = make("button", original ? payload.text ? "Share file and text" : "Share file" : "Share text");
+        share.onclick = async () => {
+          try { await navigator.share(payload); }
+          catch (e) { if (e.name !== "AbortError") toast("Open the app to share manually."); }
+        };
+        actions.append(share);
+      }
+      actions.append(open);
+      section.append(actions);
+      review.append(section);
     }
-    if (original) {
-      review.focus();
-      review.scrollIntoView({block:"start"});
-      return;
+    if (job) {
+      const advanced = make("details", "");
+      const exportButton = make("button", "Download queue job");
+      exportButton.onclick = () => file(JSON.stringify(job, null, 2), "postr-job.json", "application/json");
+      const docs = make("a", "Setup instructions");
+      docs.href = repo + "#optional-self-hosted-queue";
+      docs.target = "_blank";
+      docs.rel = "noopener";
+      advanced.append(make("summary", "Use a self-hosted connector"), make("p", "Approve this job on your own server. Downloading does not submit it. Use a media URL from storage your connector trusts."), exportButton, docs);
+      review.append(advanced);
     }
-    const advanced = make("details", "");
-    const exportButton = make("button", "Download queue job");
-    exportButton.onclick = () => file(JSON.stringify(job, null, 2), "postr-job.json", "application/json");
-    const docs = make("a", "Setup instructions");
-    docs.href = repo + "#optional-self-hosted-queue";
-    docs.target = "_blank";
-    docs.rel = "noopener";
-    advanced.append(make("summary", "Use a self-hosted connector"), make("p", "Approve this job on your own server. Downloading does not submit it. Use a media URL from storage your connector trusts."), exportButton, docs);
-    review.append(advanced);
     review.focus();
     review.scrollIntoView({block:"start"});
   });
@@ -828,7 +896,7 @@ function render() {
   else {
     if (key === "crosspost")
       app.innerHTML =
-        '<div class="compose"><section class="banner"><h1>From<br>JellyJelly.</h1></section><section class="panel" id="content"></section></div>';
+        '<div class="compose"><section class="banner"><h1>One post.<br>Seven apps.</h1></section><section class="panel" id="content"></section></div>';
     else
       app.innerHTML = `<div class="pane"><div class="row topline"><a href="#tools">‹ All tools</a>${button(
         "save",

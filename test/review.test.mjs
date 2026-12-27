@@ -31,3 +31,50 @@ test("reject incomplete drafts, credential-bearing links and unknown platforms",
     assert.ok(row.url.length < 2000);
   }
 });
+
+import {sharePayload} from "../web/review.js";
+
+test("manual local media and link-only shares never produce empty queue jobs", () => {
+  const file = prepareReview("", "", destinations, {hasFile:true});
+  assert.equal(file.job, null);
+  assert.equal(file.rows.length, 7);
+  assert.ok(file.rows.every(r => r.text === "" && !r.instruction.includes("paste")));
+  const watch = prepareReview("", "https://www.youtube.com/watch?v=abc1234_X-Y", ["LinkedIn"]);
+  assert.equal(watch.job, null);
+  assert.equal(new URL(watch.rows[0].url).searchParams.get("url"), "https://youtu.be/abc1234_X-Y");
+  for (const url of ["https://example.org/watch?v=abc1234_X-Y", "https://youtube.com/watch?v=abc1234_X-Y&key=secret", "https://me:pw@youtube.com/watch?v=abc1234_X-Y"])
+    assert.throws(() => prepareReview("", url, ["X"]));
+});
+
+test("per-destination edits are isolated, pasted without duplicate links, and excluded from shared job export", () => {
+  const link = "https://example.org/video";
+  const {job, rows} = prepareReview("Original", link, ["X", "Threads", "Facebook", "LinkedIn"], {
+    captions: {X:"Short 🚀", Facebook:"Page caption"},
+  });
+  assert.equal(job, null);
+  assert.equal(new URL(rows[0].url).searchParams.get("text"), "Short 🚀\n" + link);
+  assert.equal(rows[1].text, "Original\n" + link);
+  assert.equal(rows[2].paste, "Page caption");
+  assert.equal(rows[3].paste, "Original");
+  assert.equal(prepareReview("Original", link, ["X"], {hasFile:true}).job, null);
+  assert.ok(prepareReview("Original", link, ["X"], {captions:{X:" "}}).job);
+});
+
+test("device sharing handles text-only, file-only and unavailable sharing without dropping attachments", () => {
+  const original = {name:"clip.mp4"};
+  const share = () => { throw Error("never send during review"); };
+  assert.equal(sharePayload({}, "text"), null);
+  assert.deepEqual(sharePayload({share}, "text"), {text:"text"});
+  assert.equal(sharePayload({share}, "text", original), null);
+  assert.deepEqual(sharePayload({share, canShare: () => true}, "text", original), {files:[original], text:"text"});
+  assert.deepEqual(sharePayload({share, canShare: p => !p.text}, "text", original), {files:[original]});
+  assert.equal(sharePayload({share, canShare: () => { throw Error(); }}, "text", original), null);
+});
+
+test("a different caption for each destination works without a default", () => {
+  const options = {captions:{X:"Short", Threads:"A long story"}};
+  const {job, rows} = prepareReview("", "", ["X","Threads"], options);
+  assert.equal(job, null);
+  assert.deepEqual(rows.map(r => r.text), ["Short", "A long story"]);
+  assert.throws(() => prepareReview("", "", ["X","LinkedIn"], options), /LinkedIn/);
+});

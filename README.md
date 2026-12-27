@@ -2,13 +2,17 @@
 
 [Open the studio](https://racct.github.io/postr/) · [ChatGPT Site](https://postr-open-studio.racctteam.chatgpt.site) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-[Set up automatic posting](https://rtdashin.web.app/postr) in Postr. Sign in with a US phone number, verify your JellyJelly profile and check access for Instagram, YouTube, Facebook and TikTok. The workspace runs separately from this open-source front end. Provider approval and posting consent are required for automatic delivery. Use the [account overview](https://jellyjelly-postr.racctteam.chatgpt.site/#accounts) to review connections. Threads, LinkedIn and X are available for manual sharing.
-
 ## Prepare and share without an account
 
-Open [Postr](https://racct.github.io/postr/), choose platforms, write your caption and optionally add a public HTTPS link. **Review post** prepares per-platform links for Instagram, TikTok, YouTube, Facebook, Threads, LinkedIn and X. Check the signed-in account, upload your original file where needed and publish in each app. On supported devices you can also choose a file and open the system share sheet. Some apps ignore attached text. Opening a platform link can pass text or a URL to that platform. Postr does not count a click as delivery.
+Open [Postr](https://racct.github.io/postr/), choose any combination of Instagram, TikTok, YouTube, Facebook, Threads, LinkedIn and X, then add a caption, a public HTTPS link or an original file. You can write a different caption for each app. **Review post** shows the exact text and the next step for each destination. Verify the account and audience before posting.
 
-**Save destinations** remembers platform names only in this browser. **Forget choices** removes them. For automatic delivery, use [Connections and schedules](https://rtdashin.web.app/postr) to check provider availability, verify the account and approve the posting terms. The hosted workspace currently uses US phone sign-in. The optional queue below uses a separate connector.
+Use device sharing where available. An app can ignore the attached text, so check it before you publish. Browser links can pass text or a URL but cannot attach your file. Upload the original inside the destination app and use the copy button to paste the missing text. A platform link or share sheet cannot confirm publication.
+
+**Save draft** stores your text, link and selected platforms in this browser. Use **My drafts** to reopen or delete a draft. Reselect the original file when you reopen it. **Save destinations** remembers only the platform names. **Forget choices** clears that preference and leaves saved drafts intact.
+
+## Connect a creator account
+
+[Connections and schedules](https://rtdashin.web.app/postr) uses phone verification. Link your JellyJelly profile and check setup for Instagram, YouTube, Facebook and TikTok. New creators can request access. Requests do not enable delivery. Each account needs provider approval, a matching worker, consent and an approved schedule. Use [Posting history](https://rtdashin.web.app/postr#postr-activity) to check receipts for your account. Threads, LinkedIn and X also have manual sharing in the public editor. The optional self-hosted queue below is separate.
 
 Use Extras without an account to edit media locally. Only use content you have permission to share.
 
