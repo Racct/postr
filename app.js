@@ -262,7 +262,7 @@ function list() {
   });
 }
 function guide() {
-  app.innerHTML = `<div class="pane"><section class="banner"><h1>Help</h1></section><p>Independent, open-source tools for JellyJelly creators.</p><section class="panel"><h2>Start with your own media</h2><p>Choose a video or recording you have permission to use. Editing happens here in your browser. Keep this tab visible during export. A recent desktop Chromium browser works best for recording.</p><h2>Save your work</h2><p>Save project keeps text and settings in this browser, including any links you enter. Saved text is visible to anyone using this browser profile. Delete projects on shared computers. Media files stay outside project storage.</p><h2>Automatic posting</h2><p>Sign in to Postr by phone, verify your JellyJelly account and connect each destination. Review and enable supported accounts. Check History for confirmed results. X suggestions open in X for your approval.</p><h2>Make it yours</h2><p>${external(
+  app.innerHTML = `<div class="pane"><section class="banner"><h1>Help</h1></section><p>Independent, open-source tools for JellyJelly creators.</p><section class="panel"><h2>Start with your own media</h2><p>Choose a video or recording you have permission to use. Editing happens here in your browser. Keep this tab visible during export. A recent desktop Chromium browser works best for recording.</p><h2>Install Postr</h2><p>Open Postr online first. Choose Install Postr when available or use Add to Home Screen in your browser’s Share menu. Open the installed app online once before relying on it offline. Reconnect to publish and check accounts.</p><h2>Save your work</h2><p>Save project keeps text and settings in this browser, including any links you enter. Saved text is visible to anyone using this browser profile. Delete projects on shared computers. Media files stay outside project storage.</p><h2>Automatic posting</h2><p>Sign in to Postr by phone, verify your JellyJelly account and connect each destination. Review and enable supported accounts. Check History for confirmed results. X suggestions open in X for your approval.</p><h2>Make it yours</h2><p>${external(
     "",
     "Fork the repository",
   )} and run these commands with Node 20 or newer.</p><pre>git clone https://github.com/Racct/postr.git
@@ -943,5 +943,27 @@ function render() {
   }
   window.scrollTo(0, 0);
 }
+const connection = () => { $("#offline").hidden = navigator.onLine; };
+connection();
+window.addEventListener("offline", connection);
+window.addEventListener("online", connection);
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  const install = $("#install");
+  install.hidden = false;
+  install.onclick = async () => {
+    install.hidden = true;
+    install.onclick = null;
+    try { await event.prompt(); }
+    catch { toast("Use the install option in your browser menu."); }
+  };
+});
+window.addEventListener("appinstalled", () => { $("#install").hidden = true; });
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./offline.js").catch(() => {
+    // Private browsing or disabled storage can still use the live editor.
+  });
+}
+
 window.addEventListener("hashchange", render);
 render();
