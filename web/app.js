@@ -573,7 +573,7 @@ function crosspost() {
     <div class="row spread"><h2 id="create-title">Where do you want to post?</h2><button id="all" class="link">Select all</button></div>
     <p>No sign-in needed here. Review your post, then publish in each app.</p>
     <div class="networks" role="group" aria-label="Destinations">${destinations.map((p, i) =>
-      `<label><input type="checkbox" value="${p}"><span class="net n${i}" aria-hidden="true">${["◎", "♪", "▶", "f", "@", "in", "𝕏"][i]}</span>${p}</label>`
+      `<label><input type="checkbox" value="${p}" aria-label="${p}"><span class="net n${i}" aria-hidden="true">${["◎", "♪", "▶", "f", "@", "in", "𝕏"][i]}</span>${p}</label>`
     ).join("")}</div>
     <label>Caption<textarea id="caption" maxlength="20000" placeholder="What would you like to share?"></textarea></label>
     <details id="custom" hidden><summary>Customize captions by platform</summary><p>Leave a field blank to use your main caption.</p>
