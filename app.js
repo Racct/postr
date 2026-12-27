@@ -943,7 +943,15 @@ function render() {
   }
   window.scrollTo(0, 0);
 }
-const connection = () => { $("#offline").hidden = navigator.onLine; };
+// Some browsers miss the online event after reopening a cached document.
+// Recheck only the local connectivity flag while the notice is visible.
+let offlineCheck;
+function connection() {
+  clearTimeout(offlineCheck);
+  $("#offline").hidden = navigator.onLine;
+  if (!navigator.onLine && !document.hidden) offlineCheck = setTimeout(connection, 1500);
+}
+document.addEventListener("visibilitychange", connection);
 connection();
 window.addEventListener("offline", connection);
 window.addEventListener("online", connection);
