@@ -7,10 +7,7 @@ export const destinations = [
   "LinkedIn",
   "X",
 ];
-export function post(text, platforms, when, media = "") {
-  text = text.trim();
-  if (!text || text.length > 20000)
-    throw Error("Enter a caption up to 20,000 characters.");
+export function validateDestinations(platforms, media) {
   if (!platforms.length || platforms.some((p) => !destinations.includes(p)))
     throw Error("Choose a destination.");
   if (media && !/^https:\/\/[^\s]+$/i.test(media))
@@ -22,6 +19,12 @@ export function post(text, platforms, when, media = "") {
         "Remove credentials, query parameters and fragments from the media link.",
       );
   }
+}
+export function post(text, platforms, when, media = "") {
+  text = text.trim();
+  if (!text || text.length > 20000)
+    throw Error("Enter a caption up to 20,000 characters.");
+  validateDestinations(platforms, media);
   return {
     version: 1,
     caption: text,

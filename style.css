@@ -825,10 +825,11 @@ summary {
     display: none;
   }
 }
-.quick, #review {
+.compose .sourceCard, #review {
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+.compose .sourceCard { margin-top: 26px; }
 .quick h2, .quick .networks input { margin: 0; }
 .quick .networks label { min-height: 44px; }
 .quick .networks label:focus-within { outline: 2px solid var(--v); }
@@ -840,12 +841,35 @@ summary {
 #review .actions, #review details button { margin: 10px 12px 16px 0; }
 #review details a { color: var(--v); font-weight: 600; }
 .handoff {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
+  padding: 20px 0;
   border-top: 1px solid var(--line);
-  padding: 12px 0;
 }
-.handoff .btn { min-width: 154px; }
-.handoff span { color: var(--muted); font-size: .94rem; }
+.handoff h3 { margin: 0 0 8px; font-size: 1.12rem; }
+.handoff textarea { min-height: 70px; }
+.handoff .btn { margin-left: auto; }
+#review .handoff .actions { margin: 12px 0 0; }
+.quick .drafts { font-size: .93rem; color: var(--v); font-weight: 600; }
+.quick .actions { gap: 8px 16px; }
+.quick .actions button, .quick .actions .btn { min-height: 44px; }
+.quick .split > label { min-width: 0; }
+.quick .split input { min-height: 48px; }
+.quick input[type=file] { font-size: .9rem; }
+#review, #attachment { overflow-wrap: anywhere; }
+#attachment img { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; }
+#attachment .link { color: var(--v); }
+#custom { padding: 12px 16px; }
+#custom p { margin-bottom: 16px; }
+#custom textarea { min-height: 74px; }
+#custom label:last-of-type { margin-bottom: 0; }
+.compose .next { margin: 16px 0 0; }
+.compose .quick #go { background: #be350c; }
+.compose .quick #go:hover { background: #942a0b; }
+@media (max-width: 640px) {
+  .quick .actions { gap: 8px 12px; }
+  .quick .actions #go { width: 100%; }
+  .handoff .actions .btn { width: 100%; }
+  .quick .networks { gap: 7px 6px; }
+  .quick h2 { font-size: 1.2rem; }
+  .compose .banner h1 { font-size: 7.3vw; }
+  .compose .quick .row { gap: 6px 12px; }
+}
