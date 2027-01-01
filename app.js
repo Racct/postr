@@ -588,6 +588,9 @@ function crosspost() {
       <a class="drafts" href="#projects">My drafts</a><button id="remember" class="link">Save destinations</button>
       <button id="forget" class="link">Forget choices</button></div>
     <div id="review" hidden tabindex="-1" aria-label="Post review"></div></section>
+    <div class="sourceCard"><div class="sourceIcon" aria-hidden="true">▶</div>
+      <div><h2>Schedule YouTube Shorts</h2><p>Sign in to Business Shorts, connect your channel and choose when to publish. Google’s review is in progress, so access may be limited.</p></div>
+      <a class="btn start" href="https://rtdashin.web.app/postr?studio=shorts" target="_blank" rel="noopener noreferrer">Open Business Shorts</a></div>
     <div class="sourceCard"><div class="sourceIcon" aria-hidden="true">✦</div>
       <div><h2>Automate JellyJelly posts</h2><p>Sign in by phone and verify your JellyJelly profile to request access. Each account needs provider approval and your posting consent.</p></div>
       <a class="btn start" href="https://rtdashin.web.app/postr" target="_blank" rel="noopener noreferrer">Connections &amp; schedules</a></div>
